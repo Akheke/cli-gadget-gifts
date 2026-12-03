@@ -9,10 +9,3 @@ repository = "https://github.com/Akheke/cli-gadget-gifts"
 
 [dependencies]
 rand = { version = "0.8", features = ["small_rng"] }
-
-[profile.release]
-opt-level = "z"
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true
