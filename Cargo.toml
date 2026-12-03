@@ -1,0 +1,13 @@
+[package]
+name = "cli-gadget-gifts"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+[workspace]
+members = [
+    "gadget/matrix_picker",
+    "gadget/square_avoider",
+]
+resolver = "2"
