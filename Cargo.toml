@@ -9,7 +9,7 @@ edition = "2024"
 members = [
     "gadget/matrix_picker",
     "gadget/square_avoider",
-    "gadget/hrpc"
+    "gadget/hrcom"
 ]
 resolver = "2"
 

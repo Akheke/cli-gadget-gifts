@@ -1,5 +1,5 @@
 [package]
-name = "hrpc"
+name = "hrcom"
 version = "0.1.0"
 edition = "2024"
 authors = ["Akheke <akheke105810@gmail.com>"]
