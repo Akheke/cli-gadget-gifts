@@ -1,0 +1,1 @@
+D:\02_programming\rust\cli_gadget\square_avoider\target\release\square_avoider.exe: D:\02_programming\rust\cli_gadget\square_avoider\src\game.rs D:\02_programming\rust\cli_gadget\square_avoider\src\inputs.rs D:\02_programming\rust\cli_gadget\square_avoider\src\main.rs
