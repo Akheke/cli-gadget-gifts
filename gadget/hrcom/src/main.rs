@@ -9,6 +9,6 @@ fn main() -> Result<(), std::io::Error> {
     let stderr = std::io::stderr();
     let args = args::Args::parse();
 
-    let worning = report::report(args, stdout, stderr)?;
+    let _ = report::report(args, stdout, stderr)?;
     Ok(())
 }
