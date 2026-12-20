@@ -1,0 +1,13 @@
+[package]
+name = "cheluck"
+version = "0.1.0"
+edition = "2024"
+authors = ["Akheke <akheke105810@gmail.com>"]
+description = "A terminal luck game that scores the longest streak in simulated coin flips"
+readme = "README.md"
+exclude = ["/target/"]
+license = "MIT"
+repository = "https://github.com/Akheke/cli-gadget-gifts"
+
+[dependencies]
+rand = "0.10.5"
