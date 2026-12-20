@@ -1,16 +1,16 @@
 # CLI Gadget Gifts
 
-Rustで作った、ターミナルで使えるシステム情報ツールと手軽に遊べる軽量ゲームのコレクションです。
+This is a collection of system info tools you can use in the terminal, made with Rust, along with some lightweight games you can easily play.
 
-| コマンド | できること |
+| Command | What it can do |
 | --- | --- |
-| [hrcom](gadget/hrcom/README.md) | CPUやメモリの使用率を確認できます。警告が出ると、ゴーストが表情と一言で知らせます。 |
-| [matrix_picker](gadget/matrix_picker/README.md) | 6×6の文字盤を縦・横に読み、3つの文字列を集めるパズルです。 |
-| [square_avoider](gadget/square_avoider/README.md) | WASDか矢印キーで `@` を動かし、点滅する四角から逃げる回避ゲームです。 |
+| [hrcom](gadget/hrcom/README.md) | You can check CPU and memory usage. If a warning comes up, the ghost will let you know with its expression and a short message. |
+| [matrix_picker](gadget/matrix_picker/README.md) | This is a puzzle where you read a 6×6 character grid vertically and horizontally to collect three strings. |
+| [square_avoider](gadget/square_avoider/README.md) | Move `@` with WASD or arrow keys in this avoidance game and dodge the blinking squares. |
 
-## 実行方法
+## How to Run
 
-Rust 2024 Edition に対応した Rust と Cargo を用意し、リポジトリのルートで遊びたいゲームや使いたいツールのコマンドを実行します。
+Prepare Rust and Cargo that support the Rust 2024 Edition, and run the commands for the game you want to play or the tool you want to use from the root of the repository.
 
 ```sh
 cargo run -p hrcom -- --show cpu,memory --format table
@@ -18,7 +18,7 @@ cargo run -p matrix_picker
 cargo run -p square_avoider
 ```
 
-[hrcom の使い方](gadget/hrcom/README.md)には、JSON出力の例と警告の判定基準も掲載しています。
+The [hrcom Usage](gadget/hrcom/README.md) page also includes examples of JSON output and the criteria for warnings.
 
 ## License
 
