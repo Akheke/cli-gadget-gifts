@@ -3,7 +3,8 @@ name = "hrcom"
 version = "0.1.0"
 edition = "2024"
 authors = ["Akheke <akheke105810@gmail.com>"]
-description = "It acts as a spokesperson for your computer"
+description = "Show system usage in tables, plain text or JSON with an ASCII ghost that reacts to resource warnings"
+readme = "README.md"
 license = "MIT"
 repository = "https://github.com/Akheke/cli-gadget-gifts"
 
