@@ -49,7 +49,7 @@ cargo run -p hrcom -- --show cpu,memory --format table
 | Save CPU and memory results to a file | `hrcom -s cpu,mem -f json > report.json` |
 | Check options | `hrcom --help` |
 
-## 表示項目
+## Output items
 
 You can specify multiple items, separated by commas, with `-s` / `--show`. If omitted, all items are included. Use `-v` / `--verbose` to switch to verbose mode.
 
