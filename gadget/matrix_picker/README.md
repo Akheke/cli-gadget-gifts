@@ -27,7 +27,7 @@ Below the game board, you'll see one 5-character `key` and two 3-character `sub_
 
 **Read the entire board once, one character at a time.** The reading order is determined by whether the first character is uppercase or lowercase. For each key, move forward one character each time you find the next required character. It’s okay if there are other characters in between. Multiple keys may advance from the same square.
 
-## 実際のプレイ例
+## Example of playing
 
 ```text
     a b c d e f
