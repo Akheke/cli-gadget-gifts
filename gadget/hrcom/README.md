@@ -34,7 +34,7 @@ you can also install from crates.io with using command `cargo install hrcom`
 If you want to try the source you have on hand, run the following command at the root of the repository.
 
 ```sh
-cargo run -p hrcom -- --show cpu,memory --format table
+cargo run -p hrcom --show cpu,memory --format table
 ```
 
 ## Frequently Used Commands
