@@ -1,6 +1,7 @@
 use crate::args;
 use crate::data;
 use crate::getinfo;
+use humansize::{BINARY, format_size};
 use std::io::{BufWriter, Write};
 use std::{collections::HashSet, io::IsTerminal};
 
@@ -16,6 +17,92 @@ fn status_to_string(status: data::Status) -> String {
         data::Status::Error => "error",
     }
     .into()
+}
+
+#[derive(Clone, Copy)]
+enum Unit {
+    Bytes,
+    Percent,
+    Celsius,
+    Seconds,
+    Cores,
+    Cases,
+}
+
+fn unit_for_label(label: &str) -> Option<(String, Unit)> {
+    for (suffix, unit) in [
+        ("_bytes", Unit::Bytes),
+        ("_percent", Unit::Percent),
+        ("_celsius", Unit::Celsius),
+        ("_seconds", Unit::Seconds),
+        ("_cores", Unit::Cores),
+        ("_cases", Unit::Cases),
+    ] {
+        if let Some(base) = label.strip_suffix(suffix) {
+            return Some((base.to_string(), unit));
+        }
+    }
+    None
+}
+
+fn unit_value(label: &str, value: &str) -> (String, String) {
+    let Some((label, unit)) = unit_for_label(label) else {
+        return (label.to_string(), value.to_string());
+    };
+    match unit {
+        Unit::Bytes => {
+            if let Ok(bytes) = value.parse::<u64>() {
+                return (label, format_size(bytes, BINARY));
+            }
+        }
+        Unit::Percent => {
+            if value.parse::<f64>().is_ok() {
+                return (label, format!("{value} %"));
+            }
+        }
+        Unit::Celsius => {
+            if value.parse::<f64>().is_ok() {
+                return (label, format!("{value} °C"));
+            }
+        }
+        Unit::Seconds => {
+            if value.parse::<u64>().is_ok() {
+                return (label, format!("{value} s"));
+            }
+        }
+        Unit::Cores => {
+            if value.parse::<u64>().is_ok() {
+                return (label, format!("{value} cores"));
+            }
+        }
+        Unit::Cases => {
+            if value.parse::<u64>().is_ok() {
+                return (label, format!("{value} cases"));
+            }
+        }
+    }
+    (label, value.to_string())
+}
+
+fn display_output(output: Vec<data::Section>) -> Vec<data::Section> {
+    output
+        .into_iter()
+        .map(|section| data::Section {
+            label: section.label,
+            data: section
+                .data
+                .into_iter()
+                .map(|(label, value, status)| {
+                    let (label, value) = unit_value(&label, &value);
+                    (label, value, status)
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+fn table_unit_value(label: &str, value: &str) -> (String, String) {
+    unit_value(label, value)
 }
 
 pub fn report(
@@ -110,7 +197,8 @@ pub fn report(
                         data::Status::Warning => cell_colors.push((idx, Color::FG_YELLOW)),
                         data::Status::Error => cell_colors.push((idx, Color::FG_RED)),
                     }
-                    builder.push_record([row.0, row.1, status_to_string(row.2)]);
+                    let (label, value) = table_unit_value(&row.0, &row.1);
+                    builder.push_record([label, value, status_to_string(row.2)]);
                 }
 
                 let mut table = builder.build();
@@ -141,7 +229,7 @@ pub fn report(
             }
         }
         args::OutputFormat::Json => {
-            serde_json::to_writer_pretty(&mut out, &output)?;
+            serde_json::to_writer_pretty(&mut out, &display_output(output))?;
             writeln!(out)?;
             if !errors.is_empty() {
                 serde_json::to_writer_pretty(&mut eout, &errors)?;
@@ -149,7 +237,7 @@ pub fn report(
             }
         }
         args::OutputFormat::Plain => {
-            for section in output {
+            for section in display_output(output) {
                 writeln!(out, "{}", section.label)?;
                 for data in section.data {
                     let status: String = status_to_string(data.2);
@@ -165,4 +253,23 @@ pub fn report(
     out.flush()?;
     eout.flush()?;
     Ok(load_warnings)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::table_unit_value;
+
+    #[test]
+    fn table_bytes_values_are_humanized_and_suffix_is_removed() {
+        let (label, value) = table_unit_value("memory_bytes", "1073741824");
+        assert_eq!(label, "memory");
+        assert_eq!(value, "1 GiB");
+    }
+
+    #[test]
+    fn table_celsius_values_include_the_unit() {
+        let (label, value) = table_unit_value("cpu_package_celsius", "54.5");
+        assert_eq!(label, "cpu_package");
+        assert_eq!(value, "54.5 °C");
+    }
 }

@@ -70,6 +70,10 @@ And this is a tool to check load on the PC, so if you want to check all process 
 
 Specify the format using `-f` / `--format`. If omitted, the format defaults to `table` when the standard output is a terminal, and `json` when the output is piped to another process or written to a file.
 
+Byte-valued fields are converted to an appropriate binary unit (for example, KiB or GiB) in `plain`, `json`, and `table` output. The unit is appended to the value, while internal unit suffixes are not included in item names.
+
+Percentages, temperatures, uptime, CPU core counts, and other labeled quantities use the same rule: item names do not include parentheses or unit suffixes, and the appropriate unit is appended to the value (for example, `95 %`, `54 °C`, or `3600 s`).
+
 Here is an example of the output from `hrcom -s cpu -f json`.
 
 ```json

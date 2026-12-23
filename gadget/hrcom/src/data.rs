@@ -1,8 +1,6 @@
 use serde::Serialize;
 use std::cmp::Reverse;
 
-use humansize::{BINARY, format_size};
-
 static ERR_OUTPUT: &str = "N/A";
 /// Thresholds are inclusive. Disk usage measures capacity, not I/O activity.
 #[derive(Debug, PartialEq, Serialize)]
@@ -70,7 +68,7 @@ pub fn add_os_info(
     host_name: Result<String, sysinfo::Error>,      //host_name
     uptime: Result<u64, sysinfo::Error>,            //uptime
 ) {
-    let uptime_name = "uptime(sec)";
+    let uptime_name = "uptime_seconds";
     let mut data: Vec<(String, String, Status)>;
     if verbose {
         data = Vec::with_capacity(4);
@@ -124,7 +122,7 @@ pub fn add_mem_info(
         data = Vec::with_capacity(3);
         for (result, name) in [total_memory, used_memory]
             .into_iter()
-            .zip(["total_memory", "used_memory"])
+            .zip(["total_memory_bytes", "used_memory_bytes"])
         {
             data.push((name.to_string(), result.to_string(), Status::Success));
         }
@@ -135,14 +133,14 @@ pub fn add_mem_info(
     match memory_usage_per {
         Some(value) => {
             data.push((
-                "memory_usage_per(%)".to_string(),
+                "memory_usage_percent".to_string(),
                 format!("{value:.2}"),
                 Metric::MemoryPercent.check(value, warnings),
             ));
         }
         None => {
             data.push((
-                "memory_usage_per(%)".to_string(),
+                "memory_usage_percent".to_string(),
                 ERR_OUTPUT.to_string(),
                 Status::Error,
             ));
@@ -166,7 +164,7 @@ pub fn add_cpu_info(
     if verbose {
         data = Vec::with_capacity(2);
         data.push((
-            "cpu_core_count".to_string(),
+            "cpu_core_count_cores".to_string(),
             cpu_count.to_string(),
             Status::Success,
         ));
@@ -174,7 +172,7 @@ pub fn add_cpu_info(
         data = Vec::with_capacity(1);
     }
     data.push((
-        "cpu_usage".to_string(),
+        "cpu_usage_percent".to_string(),
         cpu_usage.to_string(),
         Metric::CpuPercent.check(cpu_usage.into(), warnings),
     ));
@@ -201,30 +199,30 @@ pub fn add_disk_info(
             if verbose {
                 data.push(("mount_point".into(), mount.clone(), Status::Success));
                 data.push((
-                    "total_space".into(),
-                    format_size(total, BINARY),
+                    "total_space_bytes".into(),
+                    total.to_string(),
                     Status::Success,
                 ));
             }
             data.push((
-                "available_space".into(),
-                format_size(available, BINARY),
+                "available_space_bytes".into(),
+                available.to_string(),
                 Status::Success,
             ));
             if verbose {
                 data.push(match used {
                     Some(value) => (
-                        "used_space".into(),
-                        format_size(value, BINARY),
+                        "used_space_bytes".into(),
+                        value.to_string(),
                         Status::Success,
                     ),
-                    None => ("used_space".into(), ERR_OUTPUT.into(), Status::Error),
+                    None => ("used_space_bytes".into(), ERR_OUTPUT.into(), Status::Error),
                 });
             }
             data.push(match percent {
                 Some(value) => (
                     "usage_percent".into(),
-                    format!("{value}%"),
+                    value.to_string(),
                     Metric::DiskPercent(mount).check(value, warnings),
                 ),
                 None => ("usage_percent".into(), ERR_OUTPUT.into(), Status::Error),
@@ -260,12 +258,12 @@ pub fn add_process_info(
         let displayed_process_num = processes.len();
         data = Vec::with_capacity(processes.len() + 1);
         for process in processes {
-            let label = format!("{}(pid:{})", process.1, process.0);
+            let label = format!("{}(pid:{})_bytes", process.1, process.0);
             let mem = process.2.to_string();
             data.push((label, mem, Status::Success));
         }
         data.push((
-            "number of cases omitted thereafter".to_string(),
+            "number_of_cases_omitted_thereafter_cases".to_string(),
             (total_process_num - displayed_process_num).to_string(),
             Status::Success,
         ));
@@ -302,10 +300,14 @@ pub fn add_network_info(
         for nw in network {
             let interface = nw.0.to_owned();
             let data_size = nw.1 + nw.2;
-            data.push((interface, data_size.to_string(), Status::Success));
+            data.push((
+                format!("{interface}_bytes"),
+                data_size.to_string(),
+                Status::Success,
+            ));
         }
         data.push((
-            "number of cases omitted thereafter".to_string(),
+            "number_of_cases_omitted_thereafter_cases".to_string(),
             (total_network_num - display_network_num).to_string(),
             Status::Success,
         ));
@@ -346,7 +348,7 @@ pub fn add_component_info(
                         sum += f64::from(temp);
                         count += 1;
                         if verbose {
-                            data.push((label, temp.to_string(), status));
+                            data.push((format!("{label}_celsius"), temp.to_string(), status));
                         }
                     }
                     None => {
@@ -356,16 +358,20 @@ pub fn add_component_info(
                             "couldn't get temperature.".into(),
                         ));
                         if verbose {
-                            data.push((label, ERR_OUTPUT.into(), Status::Error));
+                            data.push((
+                                format!("{label}_celsius"),
+                                ERR_OUTPUT.into(),
+                                Status::Error,
+                            ));
                         }
                     }
                 }
             }
             if count == 0 && data.is_empty() {
                 let key = if verbose {
-                    "temperature"
+                    "temperature_celsius"
                 } else {
-                    "temperature_average"
+                    "temperature_average_celsius"
                 };
                 data.push((key.into(), ERR_OUTPUT.into(), Status::Error));
                 errors.push((
@@ -376,7 +382,7 @@ pub fn add_component_info(
                 // A hot sensor must remain visible even when the average is low.
                 let average = sum / f64::from(count);
                 data.push((
-                    "temperature_average".into(),
+                    "temperature_average_celsius".into(),
                     format!("{average:.2}"),
                     summary_status,
                 ));
@@ -389,7 +395,11 @@ pub fn add_component_info(
         Err(e) => {
             output.push(Section {
                 label: "component_info".into(),
-                data: vec![("temperature".into(), ERR_OUTPUT.into(), Status::Error)],
+                data: vec![(
+                    "temperature_celsius".into(),
+                    ERR_OUTPUT.into(),
+                    Status::Error,
+                )],
             });
             errors.push(("component_info".to_string(), e.to_string()));
         }
