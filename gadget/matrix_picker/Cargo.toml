@@ -1,6 +1,6 @@
 [package]
 name = "matrix_picker"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 authors = ["Akheke <akheke105810@gmail.com>"]
 description = "In this puzzle, several pairs of two random two-dimensional letters or numbers are displayed. Starting with the pair to the left of the given key, search for the same pair as the key, and when you find it, enter the letter in that row.When specifying the next pair, be sure to include the same pair as the one in the previous key."
