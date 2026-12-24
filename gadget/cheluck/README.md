@@ -27,7 +27,7 @@ The optional argument is a positive whole number of flips. Very large counts can
 Try `cheluck 3`. If all three flips match, you will see:
 
 ```text
-Luck Coefficient(accuracy 17.320508075688775%): 1
+Luck Coefficient(accuracy 0.03): 1
 ```
 
 Three heads and three tails are two of the eight equally likely outcomes. The chance of a streak that long is 1 in 4. A rarer streak earns a higher score, and common streaks can score 0 or −1.
