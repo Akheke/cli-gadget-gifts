@@ -62,8 +62,8 @@ fn accuracy_percent_capped(trials: usize, default_trials: usize) -> f64 {
     if default_trials == 0 {
         return 0.0;
     }
-    let ratio = (trials as f64 / default_trials as f64).sqrt();
-    (ratio * 100.0).min(100.0)
+    let ratio = trials as f64 / default_trials as f64;
+    ratio
 }
 
 fn luck_coefficient_info(trials: usize, observed_max_run: usize) -> i32 {
@@ -107,7 +107,7 @@ fn main() -> ExitCode {
     let longest = longest_run((0..trials).map(|_| rng.random_range(0..=1)));
     let score = luck_coefficient_info(trials as usize, longest as usize);
     let accuracy = accuracy_percent_capped(trials as usize, DEFAULT_TRIALS as usize);
-    println!("Luck Coefficient(accuracy {accuracy}%): {score}");
+    println!("Luck Coefficient(accuracy {accuracy:.3}): {score}");
     ExitCode::SUCCESS
 }
 
